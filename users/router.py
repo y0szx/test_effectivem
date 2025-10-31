@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status, Response, Depends
 
-from users.comments import comments
 from users.dao import UsersDAO, User
 from users.roles import AvailableRoles
+from users.jsons import comments, rules
 from users.schemas import RegisterUser, LoginUser, UpdateUser, UpdateRole
 from users.deps import get_current_user, get_current_admin_user, get_current_super_admin_user
 from users.auth import get_password_hash, authenticate_user, create_access_token, verify_password
@@ -84,7 +84,7 @@ def get_me(user_data: User = Depends(get_current_user)):
 @router.get("/all_users/")
 def get_all_users(user_data: User = Depends(get_current_admin_user)):
     """
-    Получить список всех пользователей (доступно только админам и супер админам)
+    Получить список всех пользователей (доступно только админам и супер админам).
     """
     return UsersDAO.find_all()
 
@@ -109,7 +109,7 @@ def update_user(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Обновление информации пользователя (профиль и/или пароль)
+    Обновление информации пользователя (профиль и/или пароль).
 
     - first_name (str): новое имя
     - last_name (str): новая фамилия
@@ -160,19 +160,19 @@ def update_user(
 @router.get("/roles/")
 def list_roles(current_user: User = Depends(get_current_super_admin_user)):
     """
-    Получение списка всех возможных ролей (доступно только супер-админам)
+    Получение списка всех возможных ролей (доступно только супер-админам).
     """
     return [
         {"role": role.value} for role in AvailableRoles
     ]
 
 
-@router.patch("/update-role/")
+@router.patch("/update_role/")
 def update_user_role(
         data: UpdateRole,
         current_user: User = Depends(get_current_super_admin_user)):
     """
-    Обновление значений существующих полей у пользователя (доступно только супер-админам)
+    Обновление значений существующих полей у пользователя (доступно только супер-админам).
 
     - user_id (int): id пользователя для обновления роли
     - role_name (str): название роли
@@ -204,6 +204,14 @@ def update_user_role(
 @router.get("/comments/")
 def get_comments():
     """
-    Секция комментариев (доступна всем, даже не аутентифицированным пользователям)
+    Секция комментариев (доступна всем, даже пользователям, не вошедшим в аккаунт).
     """
     return comments
+
+
+@router.get("/rules/")
+def get_comments():
+    """
+    Правило регистрации (доступна всем, даже пользователям, не вошедшим в аккаунт).
+    """
+    return rules
